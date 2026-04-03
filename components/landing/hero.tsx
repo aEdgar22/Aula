@@ -237,14 +237,31 @@ export function Hero() {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isError, setIsError] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email || !email.includes("@")) {
       setIsError(true)
       setTimeout(() => setIsError(false), 1500)
       return
     }
-    setIsSubmitted(true)
+  
+    setIsLoading(true)
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      })
+      if (!res.ok) throw new Error()
+      setIsSubmitted(true)
+    } catch {
+      setIsError(true)
+      setTimeout(() => setIsError(false), 1500)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const containerVariants = {
@@ -356,6 +373,7 @@ export function Hero() {
               />
               <Button
                 type="submit"
+                disabled={isLoading}
                 className="h-12 px-6 bg-teal hover:bg-teal/90 text-white font-semibold rounded-lg transition-all group"
               >
                 <span>Quiero acceso anticipado</span>
